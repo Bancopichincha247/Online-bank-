@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONLINE BANK SIMULATOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f3f8;color:#17243a;font-family:Arial,sans-serif}
+header{background:#102b50;color:white;text-align:center;padding:22px}
+main{max-width:600px;width:92%;margin:25px auto}
+.card{background:white;padding:22px;margin:18px 0;border-radius:13px;box-shadow:0 3px 14px #0001}
+.notice{background:#fff0c2;padding:13px;border-radius:8px;text-align:center;font-weight:bold}
+label{display:block;margin-top:15px;font-weight:bold}
+input{width:100%;padding:13px;margin-top:7px;border:1px solid #ccd2dc;border-radius:7px}
+button{width:100%;padding:14px;margin-top:18px;background:#102b50;color:white;border:0;border-radius:7px;font-weight:bold;font-size:16px}
+button:disabled{opacity:.5}
+.amount{font-size:32px;font-weight:bold;color:#102b50}
+progress{width:100%;height:23px}
+.error{color:#b42318;font-weight:bold}
+[hidden]{display:none!important}
+small{color:#596579}
+</style>
+</head>
+<body>
+
+<header>
+<h2>ONLINE BANK</h2>
+<p>SIMULATEUR BANCAIRE</p>
+</header>
+
+<main>
+<div class="notice">DÉMONSTRATION — ARGENT RÉEL</div>
+
+<section class="card" id="creation">
+<h2>Créer une simulation</h2>
+<form id="formCreation">
+<label>Nom de l'émetteur</label>
+<input id="emetteur" required>
+
+<label>Banque de l'émetteur</label>
+<input id="banque" required>
+
+<label>Nom et prénom du bénéficiaire</label>
+<input id="beneficiaire" required>
+
+<label>Banque  du bénéficiaire</label>
+<input id="banqueBeneficiaire" required>
+
+<label>Montant en dollars</label>
+<input id="montant" type="number" min="1" required>
+
+<button type="submit">Créer et générer le lien</button>
+</form>
+</section>
+
+<section class="card" id="partage" hidden>
+<h2>Transfert créée</h2>
+<p id="resume"></p>
+<label>Lien à partager</label>
+<input id="lien" readonly>
+<button id="copier" type="button">Copier le lien</button>
+<small>Ce lien contient des informations privés. Remplissez  avec des données personnelles réelles.</small>
+</section>
+
+<section class="card" id="espaceBeneficiaire" hidden>
+<h2>Espace de démonstration</h2>
+<p>Bonjour <strong id="nomBeneficiaire"></strong></p>
+<p>Montant annoncé :</p>
+<div class="amount" id="montantAffiche"></div>
+<p>Banque indiquée : <strong id="banqueAffiche"></strong></p>
+<p><small>Ce montant est  un solde bancaire et doit être retiré.</small></p>
+
+<form id="formTest">
+<label>Nom  du titulaire</label>
+<input required placeholder="Nom de démonstration">
+
+<label>Compte </label>
+<input required placeholder="DEMO-12345">
+
+<button type="submit">Tester le transfert</button>
+</form>
+
+<div id="resultatTest" hidden>
+<h3>Progression de la démonstration</h3>
+<p id="pourcentage">0 %</p>
+<progress id="barre" value="0" max="100"></progress>
+<h3 class="error" id="messageErreur"></h3>
+<p>Transfer a été effectué avec succès.</p>
+</div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function creerLien(data) {
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    return location.href.split("#")[0] + "#demo=" + encodeURIComponent(code);
+}
+
+function lireLien() {
+    if (!location.hash.startsWith("#demo=")) return false;
+
+    try {
+        const code = decodeURIComponent(location.hash.slice(6));
+        const data = JSON.parse(decodeURIComponent(escape(atob(code))));
+
+        if (!data.nom || !data.banque || !data.montant) {
+            throw new Error("Données incomplètes");
+        }
+
+        $("creation").hidden = true;
+        $("espaceBeneficiaire").hidden = false;
+        $("nomBeneficiaire").textContent = data.nom;
+        $("montantAffiche").textContent = data.montant + " $";
+        $("banqueAffiche").textContent = data.banque;
+        return true;
+    } catch (e) {
+        alert("Lien de démonstration invalide.");
+        return false;
+    }
+}
+
+$("formCreation").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const data = {
+        emetteur: $("emetteur").value,
+        banqueEmetteur: $("banque").value,
+        nom: $("beneficiaire").value,
+        banque: $("banqueBeneficiaire").value,
+        montant: $("montant").value
+    };
+
+    $("resume").textContent =
+        "Bénéficiaire : " + data.nom +
+        " — Montant  : " + data.montant + " dollars.";
+
+    $("lien").value = creerLien(data);
+    $("partage").hidden = false;
+});
+
+$("copier").addEventListener("click", async function() {
+    try {
+        await navigator.clipboard.writeText($("lien").value);
+        alert("Lien copié !");
+    } catch(e) {
+        $("lien").select();
+        alert("Sélectionne le lien puis copie-le.");
+    }
+});
+
+$("formTest").addEventListener("submit", function(e) {
+    e.preventDefault();
+    $("formTest").hidden = true;
+    $("resultatTest").hidden = false;
+
+    let n = 0;
+    const timer = setInterval(function() {
+        n += 2;
+        if(n >= 98) {
+            n = 98;
+            clearInterval(timer);
+            $("messageErreur").textContent =
+                "ÉCHEC DU TRANSFERT — VOUS DEVEZ PAYE L'ARGENT EXIGE PAR VOTRE BANQUE.";
+        }
+        $("barre").value = n;
+        $("pourcentage").textContent = n + " %";
+    }, 100);
+});
+
+if (lireLien()) {
+    $("partage").hidden = true;
+}
+</script>
+</body>
+</html>
