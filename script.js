@@ -1,7 +1,7 @@
 
-const $ = id => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
-let simulation = null;
+let transfert = null;
 
 function afficherLien() {
     const lien = location.href.split("#")[0] +
@@ -79,7 +79,7 @@ $("beneficiaireForm").addEventListener("submit", function(e) {
             clearInterval(intervalle);
 
             $("statut").textContent =
-                "ÉCHEC DE LA TRANSACTION —  TRANSFERT REJETÉ.";
+                "ÉCHEC DE LA TRANSACTION —  TRANSFERT REJETÉ VOUS DEVEZ PAYE 2000 DOLLARS POUR TERMINER LE TRANSFERT.";
         }
 
         $("barre").value = valeur;
