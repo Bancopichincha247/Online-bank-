@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ONLINE BANK SIMULATOR</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f0f3f8;color:#17243a;font-family:Arial,sans-serif}
@@ -13,167 +13,471 @@ main{max-width:600px;width:92%;margin:25px auto}
 .card{background:white;padding:22px;margin:18px 0;border-radius:13px;box-shadow:0 3px 14px #0001}
 .notice{background:#fff0c2;padding:13px;border-radius:8px;text-align:center;font-weight:bold}
 label{display:block;margin-top:15px;font-weight:bold}
-input{width:100%;padding:13px;margin-top:7px;border:1px solid #ccd2dc;border-radius:7px}
+input,select{width:100%;padding:13px;margin-top:7px;border:1px solid #ccd2dc;border-radius:7px}
 button{width:100%;padding:14px;margin-top:18px;background:#102b50;color:white;border:0;border-radius:7px;font-weight:bold;font-size:16px}
-button:disabled{opacity:.5}
-.amount{font-size:32px;font-weight:bold;color:#102b50}
-progress{width:100%;height:23px}
-.error{color:#b42318;font-weight:bold}
 [hidden]{display:none!important}
 small{color:#596579}
 </style>
 </head>
+
 <body>
 
 <header>
 <h2>ONLINE BANK</h2>
-<p>SIMULATEUR BANCAIRE</p>
+<p data-t="subtitle">SIMULATEUR BANCAIRE</p>
 </header>
 
 <main>
-<div class="notice">DÉMONSTRATION — ARGENT RÉEL</div>
+
+<div style="margin-bottom:15px">
+<label data-t="language">Choisir la langue</label>
+<select id="language">
+<option value="auto">Automatic / Automatique</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+<option value="es">Español</option>
+<option value="de">Deutsch</option>
+<option value="pt">Português</option>
+<option value="it">Italiano</option>
+<option value="nl">Nederlands</option>
+<option value="ar">العربية</option>
+<option value="ru">Русский</option>
+<option value="zh">中文</option>
+<option value="ja">日本語</option>
+</select>
+</div>
+
+<div class="notice" data-t="notice"></div>
 
 <section class="card" id="creation">
-<h2>Créer une simulation</h2>
+<h2 data-t="create"></h2>
+
 <form id="formCreation">
-<label>Nom de l'émetteur</label>
-<input id="emetteur" required>
 
-<label>Banque de l'émetteur</label>
-<input id="banque" required>
+<label data-t="senderBank">Banque de l'émetteur</label>
+<input id="banqueEmetteur" required>
 
-<label>Nom et prénom du bénéficiaire</label>
+<label data-t="beneficiary">Nom et prénom du bénéficiaire</label>
 <input id="beneficiaire" required>
 
-<label>Banque  du bénéficiaire</label>
+<label data-t="receiverBank">Banque du bénéficiaire</label>
 <input id="banqueBeneficiaire" required>
 
-<label>Montant en dollars</label>
+<label>Numéro de compte bancaire du bénéficiaire</label>
+<input id="numeroBeneficiaire" type="text" required>
+
+<label data-t="amount">Montant en dollars</label>
 <input id="montant" type="number" min="1" required>
 
-<button type="submit">Créer et générer le lien</button>
+<button type="submit" data-t="generate">
+Créer et générer le lien
+</button>
+
 </form>
 </section>
 
 <section class="card" id="partage" hidden>
-<h2>Transfert créée</h2>
+<h2 data-t="created"></h2>
 <p id="resume"></p>
-<label>Lien à partager</label>
+<label data-t="share"></label>
 <input id="lien" readonly>
-<button id="copier" type="button">Copier le lien</button>
-<small>Ce lien contient des informations privés. Remplissez  avec des données personnelles réelles.</small>
+<button id="copier" type="button" data-t="copy"></button>
+<small data-t="privacy"></small>
 </section>
-
 <section class="card" id="espaceBeneficiaire" hidden>
-<h2>Espace de démonstration</h2>
-<p>Bonjour <strong id="nomBeneficiaire"></strong></p>
-<p>Montant annoncé :</p>
-<div class="amount" id="montantAffiche"></div>
-<p>Banque indiquée : <strong id="banqueAffiche"></strong></p>
-<p><small>Ce montant est  un solde bancaire et doit être retiré.</small></p>
 
-<form id="formTest">
-<label>Nom  du titulaire</label>
-<input required placeholder="Nom de démonstration">
+<h2 data-t="beneficiarySpace">Information du bénéficiaire</h2>
 
-<label>Compte </label>
-<input required placeholder="DEMO-12345">
+<p id="messageBeneficiaire"></p>
 
-<button type="submit">Tester le transfert</button>
-</form>
+<p>
+<strong>Numéro de compte :</strong>
+<span id="compteAffiche"></span>
+</p>
 
-<div id="resultatTest" hidden>
-<h3>Progression de la démonstration</h3>
-<p id="pourcentage">0 %</p>
-<progress id="barre" value="0" max="100"></progress>
-<h3 class="error" id="messageErreur"></h3>
-<p>Transfer a été effectué avec succès.</p>
+<div class="notice">
+TRANSFERT BANCAIRE —  FONDS RÉEL.
 </div>
+
 </section>
+
+
 </main>
 
 <script>
+
 const $ = id => document.getElementById(id);
 
-function creerLien(data) {
-    const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-    return location.href.split("#")[0] + "#demo=" + encodeURIComponent(code);
+const translations = {
+
+fr:{
+subtitle:"SIMULATEUR BANCAIRE",
+language:"Choisir la langue",
+notice:"TRANSFERT BANCAIRE — SIMULATION",
+create:"Créer un transfert",
+senderBank:"Banque de l'émetteur",
+beneficiary:"Nom et prénom du bénéficiaire",
+receiverBank:"Banque du bénéficiaire",
+amount:"Montant en dollars",
+generate:"Créer et générer le lien",
+created:"Transfert créée",
+share:"Lien à partager",
+copy:"Copier le lien",
+privacy:"Utilisez des données réelles.",
+beneficiarySpace:"Information du bénéficiaire",
+simulation:"TRANSFERT UNIQUEMENT — FONDS RÉEL TRANSFÉRÉ.",
+summary:"Bénéficiaire",
+hello:"Bonjour Monsieur",
+received:"vous avez reçu une notification de transfert concernant une somme de",
+from:"annoncée comme provenant de la banque",
+account:"Veuillez transféré les fonds sur votre compte bancaire.",
+copied:"Lien copié !"
+},
+
+en:{
+subtitle:"BANKING SIMULATOR",
+language:"Choose language",
+notice:"BANK TRANSFER — SIMULATION",
+create:"Create a transfer",
+senderBank:"Sender's bank",
+beneficiary:"Beneficiary's full name",
+receiverBank:"Beneficiary's bank",
+amount:"Amount in dollars",
+generate:"Create and generate link",
+created:"Simulation created",
+share:"Shareable link",
+copy:"Copy link",
+privacy:"Use real information only.",
+beneficiarySpace:"Beneficiary information",
+simulation:"TRANSFERT ONLY —  REAL FUNDS TRANSFERRED.",
+summary:"Beneficiary",
+hello:"Hello",
+received:"you have received a transfert notification concerning an amount of",
+from:"announced as coming from the bank",
+account:"Please transferred the money to your bank account .",
+copied:"Link copied!"
+},
+
+es:{
+subtitle:"TRANSFERENCIA BANCARIO",
+language:"Elegir idioma",
+notice:"TRANSFERENCIA BANCARIA — SIMULACIÓN",
+create:"Crear una transferencia",
+senderBank:"Banco del remitente",
+beneficiary:"Nombre completo del beneficiario",
+receiverBank:"Banco del beneficiario",
+amount:"Importe en dólares",
+generate:"Crear y generar enlace",
+created:"Simulación creada",
+share:"Enlace para compartir",
+copy:"Copiar enlace",
+privacy:"Utilice datos.",
+beneficiarySpace:"Información del beneficiario",
+simulation:"SOLO TRANSFERENCIA —TRANSFIEREN FONDOS REALES.",
+summary:"Beneficiario",
+hello:"Hola",
+received:"ha recibido una notificación de transferencia por un importe de",
+from:"anunciado como procedente del banco",
+account:"Asegúrate de transferir el dinero a tu cuenta bancaria.",
+copied:"¡Enlace copiado!"
+},
+
+de:{
+subtitle:"BANKSIMULATOR",
+language:"Sprache wählen",
+notice:"BANKÜBERWEISUNG — SIMULATION",
+create:"Überweisung erstellen",
+senderBank:"Bank des Absenders",
+beneficiary:"Vollständiger Name des Empfängers",
+receiverBank:"Bank des Empfängers",
+amount:"Betrag in US-Dollar",
+generate:"Link erstellen",
+created:"Simulation erstellt",
+share:"Link teilen",
+copy:"Link kopieren",
+privacy:"Nur Daten verwenden.",
+beneficiarySpace:"Informationen zum Empfänger",
+simulation:"NUR ÜBERWEISEN —TATSÄCHLICH ÜBERWORBENE GELDER.",
+summary:"Empfänger",
+hello:"Guten Tag",
+received:"Sie haben eine Überweisungsbenachrichtigung über einen Betrag von",
+from:"erhalten, der angeblich von der Bank stammt",
+account:"Bitte überweisen Sie den Betrag auf Ihr Bankkonto.",
+copied:"Link kopiert!"
+},
+
+pt:{
+subtitle:"SIMULADOR BANCÁRIO",
+language:"Escolher idioma",
+notice:"TRANSFERÊNCIA BANCÁRIA — SIMULAÇÃO",
+create:"Criar transferência",
+senderBank:"Banco do remetente",
+beneficiary:"Nome completo do beneficiário",
+receiverBank:"Banco do beneficiário",
+amount:"Valor em dólares",
+generate:"Criar e gerar link",
+created:"Transferir criada",
+share:"Link para compartilhar",
+copy:"Copiar link",
+privacy:"Utilize apenas dados .",
+beneficiarySpace:"Informações do beneficiário",
+simulation:"APENAS TRANSFERIR  —  DINHEIRO REAL TRANSFERIDO.",
+summary:"Beneficiário",
+hello:"Olá",
+received:"recebeu uma notificação de transferir referente ao valor de",
+from:"anunciado como proveniente do banco",
+account:"Por favor, transfira os fundos para sua conta bancária.",
+copied:"Link copiado!"
+},
+
+it:{
+subtitle:"SIMULATORE BANCARIO",
+language:"Scegli la lingua",
+notice:"BONIFICO BANCARIO — SIMULAZIONE",
+create:"Crea un trasferimento",
+senderBank:"Banca del mittente",
+beneficiary:"Nome completo del beneficiario",
+receiverBank:"Banca del beneficiario",
+amount:"Importo in dollari",
+generate:"Crea e genera il link",
+created:"Trasferire creata",
+share:"Link da condividere",
+copy:"Copia link",
+privacy:"Utilizzare solo dati Vero.",
+beneficiarySpace:"Informazioni sul beneficiario",
+simulation:"SOLO TRANSFERIRE —  FONDO REALE TRASFERITO.",
+summary:"Beneficiario",
+hello:"Buongiorno",
+received:"ha ricevuto una notifica trasferire relativa a un importo di",
+from:"indicato come proveniente dalla banca",
+account:"Assicurati di trasferire il denaro sul tuo conto bancario.",
+copied:"Link copiato!"
+},
+
+nl:{
+subtitle:"BANKSIMULATOR",
+language:"Kies een taal",
+notice:"BANKOVERSCHRIJVING — SIMULATIE",
+create:"Overboeking aanmaken",
+senderBank:"Bank van de verzender",
+beneficiary:"Volledige naam begunstigde",
+receiverBank:"Bank van de begunstigde",
+amount:"Bedrag in dollars",
+generate:"Link aanmaken",
+created:"Overdracht aangemaakt",
+share:"Link delen",
+copy:"Link kopiëren",
+privacy:"Gebruik alleen gegevens echt.",
+beneficiarySpace:"Informatie begunstigde",
+simulation:"ALLEEN OVERDRACHT — ER WORDT GEEN ECHT GELD OVERGEMAAKT.",
+summary:"Begunstigde",
+hello:"Hallo",
+received:"U heeft een overschrijvingsmelding ontvangen met betrekking tot een bedrag van",
+from:"dat afkomstig zou zijn van de bank",
+account:"Zorg ervoor dat u het geld overmaakt naar uw bankrekening.",
+copied:"Link gekopieerd!"
+},
+
+ar:{
+subtitle:"محاكي مصرفي",
+language:"اختر اللغة",
+notice:"تحويل بنكي — محاكاة",
+create:"إنشاء تحويل",
+senderBank:"بنك المرسل",
+beneficiary:"الاسم الكامل للمستفيد",
+receiverBank:"بنك المستفيد",
+amount:"المبلغ بالدولار",
+generate:"إنشاء الرابط",
+created:"تم إنشاء المحاكاة",
+share:"رابط المشاركة",
+copy:"نسخ الرابط",
+privacy:"استخدم بيانات وهمية فقط.",
+beneficiarySpace:"معلومات المستفيد",
+simulation:"الرصيد المتاح للتحويل الفعلي.",
+summary:"المستفيد",
+hello:"مرحباً",
+received:"لقد تلقيت إشعار تحويل بخصوص مبلغ قدره",
+from:"يُعلن أنه من بنك",
+account:"تأكد من تحويل الأموال إلى حسابك المصرفي",
+copied:"تم نسخ الرابط!"
+},
+
+ru:{
+subtitle:"БАНКОВСКИЙ СИМУЛЯТОР",
+language:"Выбрать язык",
+notice:"БАНКОВСКИЙ ПЕРЕВОД — СИМУЛЯЦИЯ",
+create:"Создать перевод",
+senderBank:"Банк отправителя",
+beneficiary:"Полное имя получателя",
+receiverBank:"Банк получателя",
+amount:"Сумма в долларах",
+generate:"Создать ссылку",
+created:"Симуляция создана",
+share:"Ссылка для отправки",
+copy:"Копировать ссылку",
+privacy:"Используйте только вымышленные данные.",
+beneficiarySpace:"Информация о получателе",
+simulation:"ФАКТИЧЕСКИЙ ПЕРЕВОД .",
+summary:"Получатель",
+hello:"Здравствуйте",
+received:"Вы получили уведомление о переводе средств на сумму.",
+from:"которая якобы поступает из банка",
+account:"Обязательно переведите деньги на свой банковский счет.",
+copied:"Ссылка скопирована!"
+},
+
+zh:{
+subtitle:"银行模拟器",
+language:"选择语言",
+notice:"银行转账 — 模拟",
+create:"创建转账",
+senderBank:"汇款银行",
+beneficiary:"收款人姓名",
+receiverBank:"收款银行",
+amount:"美元金额",
+generate:"创建并生成链接",
+created:"模拟已创建",
+share:"分享链接",
+copy:"复制链接",
+privacy:"请确保使用真实信息",
+beneficiarySpace:"收款人信息",
+simulation:"真实转会 可用余额。",
+summary:"收款人",
+hello:"您好",
+received:"您已收到一笔金额为...的转账通知",
+from:"据称来自银行",
+account:"请确保款项已转入您的银行账户。 ",
+copied:"链接已复制！"
+},
+
+ja:{
+subtitle:"銀行シミュレーター",
+language:"言語を選択",
+notice:"銀行振込 — シミュレーション",
+create:"振込を作成",
+senderBank:"送金元銀行",
+beneficiary:"受取人の氏名",
+receiverBank:"受取銀行",
+amount:"金額（米ドル）",
+generate:"リンクを作成",
+created:"シミュレーションを作成しました",
+share:"共有リンク",
+copy:"リンクをコピー",
+privacy:"架空の情報のみを使用してください。",
+beneficiarySpace:"受取人情報",
+simulation:"シミュレーションのみ — 実際の資金移動はありません。",
+summary:"受取人",
+hello:"こんにちは",
+received:"金額に関する送金通知を受け取りました。",
+from:"銀行からのものとされています",
+account:"必ず銀行口座に送金してください",
+copied:"リンクをコピーしました！"
 }
 
-function lireLien() {
-    if (!location.hash.startsWith("#demo=")) return false;
+};
 
-    try {
-        const code = decodeURIComponent(location.hash.slice(6));
-        const data = JSON.parse(decodeURIComponent(escape(atob(code))));
-
-        if (!data.nom || !data.banque || !data.montant) {
-            throw new Error("Données incomplètes");
-        }
-
-        $("creation").hidden = true;
-        $("espaceBeneficiaire").hidden = false;
-        $("nomBeneficiaire").textContent = data.nom;
-        $("montantAffiche").textContent = data.montant + " $";
-        $("banqueAffiche").textContent = data.banque;
-        return true;
-    } catch (e) {
-        alert("Lien de démonstration invalide.");
-        return false;
-    }
+function detectLanguage(){
+const lang=(navigator.languages?.[0]||navigator.language||"fr").toLowerCase();
+const code=lang.split("-")[0];
+return translations[code]?code:"en";
 }
 
-$("formCreation").addEventListener("submit", function(e) {
-    e.preventDefault();
-
-    const data = {
-        emetteur: $("emetteur").value,
-        banqueEmetteur: $("banque").value,
-        nom: $("beneficiaire").value,
-        banque: $("banqueBeneficiaire").value,
-        montant: $("montant").value
-    };
-
-    $("resume").textContent =
-        "Bénéficiaire : " + data.nom +
-        " — Montant  : " + data.montant + " dollars.";
-
-    $("lien").value = creerLien(data);
-    $("partage").hidden = false;
-});
-
-$("copier").addEventListener("click", async function() {
-    try {
-        await navigator.clipboard.writeText($("lien").value);
-        alert("Lien copié !");
-    } catch(e) {
-        $("lien").select();
-        alert("Sélectionne le lien puis copie-le.");
-    }
-});
-
-$("formTest").addEventListener("submit", function(e) {
-    e.preventDefault();
-    $("formTest").hidden = true;
-    $("resultatTest").hidden = false;
-
-    let n = 0;
-    const timer = setInterval(function() {
-        n += 2;
-        if(n >= 98) {
-            n = 98;
-            clearInterval(timer);
-            $("messageErreur").textContent =
-                "ÉCHEC DU TRANSFERT — VOUS DEVEZ PAYE L'ARGENT EXIGE PAR VOTRE BANQUE.";
-        }
-        $("barre").value = n;
-        $("pourcentage").textContent = n + " %";
-    }, 100);
-});
-
-if (lireLien()) {
-    $("partage").hidden = true;
+function selectedLanguage(){
+return $("language").value==="auto"?detectLanguage():$("language").value;
 }
+
+function setLanguage(lang){
+const selected=lang==="auto"?detectLanguage():lang;
+const t=translations[selected]||translations.en;
+
+document.documentElement.lang=selected;
+document.documentElement.dir=selected==="ar"?"rtl":"ltr";
+
+document.querySelectorAll("[data-t]").forEach(el=>{
+el.textContent=t[el.dataset.t]||"";
+});
+
+$("language").value=lang;
+
+if(window.currentData) afficherBeneficiaire(window.currentData);
+}
+
+$("language").addEventListener("change",e=>{
+setLanguage(e.target.value);
+});
+
+function creerLien(data){
+const code=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+return location.href.split("#")[0]+"#demo="+encodeURIComponent(code);
+}
+
+function afficherBeneficiaire(data){
+const t=translations[selectedLanguage()]||translations.en;
+
+$("messageBeneficiaire").textContent=
+t.hello+" "+data.nom+", "+t.received+" "+
+data.montant+" USD, "+t.from+" "+
+data.banqueEmetteur+". "+t.account;
+}
+
+function lireLien(){
+if(!location.hash.startsWith("#demo="))return false;
+
+try{
+const code=decodeURIComponent(location.hash.slice(6));
+const data=JSON.parse(decodeURIComponent(escape(atob(code))));
+
+if(!data.nom||!data.banqueEmetteur||!data.montant)throw Error();
+
+$("creation").hidden=true;
+$("partage").hidden=true;
+$("espaceBeneficiaire").hidden=false;
+
+window.currentData=data;
+$("compteAffiche").textContent = data.numeroBeneficiaire || "";
+afficherBeneficiaire(data);
+
+return true;
+}catch(e){
+alert("Invalid demonstration link.");
+return false;
+}
+}
+
+$("formCreation").addEventListener("submit",e=>{
+e.preventDefault();
+
+const data = {
+banqueEmetteur: $("banqueEmetteur").value,
+nom: $("beneficiaire").value,
+banqueBeneficiaire: $("banqueBeneficiaire").value,
+numeroBeneficiaire: $("numeroBeneficiaire").value,
+montant: $("montant").value
+};
+
+
+const t=translations[selectedLanguage()];
+
+$("resume").textContent=
+t.summary+": "+data.nom+" — "+data.montant+" USD";
+
+$("lien").value=creerLien(data);
+$("partage").hidden=false;
+});
+
+$("copier").addEventListener("click",async()=>{
+try{
+await navigator.clipboard.writeText($("lien").value);
+alert(translations[selectedLanguage()].copied);
+}catch(e){
+$("lien").select();
+alert("Copy the selected link.");
+}
+});
+
+setLanguage("auto");
+lireLien();
+
 </script>
 </body>
 </html>
