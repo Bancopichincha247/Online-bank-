@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -84,6 +85,7 @@ Créer et générer le lien
 <button id="copier" type="button" data-t="copy"></button>
 <small data-t="privacy"></small>
 </section>
+
 <section class="card" id="espaceBeneficiaire" hidden>
 
 <h2 data-t="beneficiarySpace">Information du bénéficiaire</h2>
@@ -96,11 +98,24 @@ Créer et générer le lien
 </p>
 
 <div class="notice">
-TRANSFERT BANCAIRE —  FONDS RÉEL.
+TRANSFERT BANCAIRE — FONDS RÉEL.
+</div>
+
+<button id="demarrerTransfert" type="button">
+Lancer le transfert
+</button>
+
+<div id="resultatTransfert" hidden>
+<h3>Progression du transfert</h3>
+<p id="pourcentage">0 %</p>
+
+<progress id="barre" value="0" max="100"
+style="width:100%;height:23px"></progress>
+
+<h3 id="messageErreur"></h3>
 </div>
 
 </section>
-
 
 </main>
 
@@ -375,7 +390,32 @@ copied:"リンクをコピーしました！"
 }
 
 };
+$("demarrerTransfert").addEventListener("click", function(){
 
+    $("demarrerTransfert").disabled = true;
+    $("resultatTransfert").hidden = false;
+
+    let n = 0;
+
+    const timer = setInterval(function(){
+
+        n += 2;
+
+        if(n >= 98){
+            n = 98;
+            clearInterval(timer);
+
+            $("messageErreur").textContent =
+            "TRANSFERT INTERROMPUE À 98 % — LA TRANSACTION A ÉTÉ REJETTÉE.Vous devez payé 2000 dollars pour débloquer le transfert.";
+
+        }
+
+        $("barre").value = n;
+        $("pourcentage").textContent = n + " %";
+
+    }, 100);
+
+});
 function detectLanguage(){
 const lang=(navigator.languages?.[0]||navigator.language||"fr").toLowerCase();
 const code=lang.split("-")[0];
