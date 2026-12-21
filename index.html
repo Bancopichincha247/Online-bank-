@@ -92,6 +92,30 @@ Créer et générer le lien
 
 <p id="messageBeneficiaire"></p>
 
+<form id="formCompteDemo">
+
+<label>Nom de votre banque</label>
+<input
+id="banqueSaisie"
+type="text"
+placeholder="BANQUE-DEMO"
+required>
+
+<label>Votre numéro de compte</label>
+<input
+id="compteSaisi"
+type="text"
+placeholder="DEMO-12345"
+required>
+
+<button type="submit">
+Continuer le transfert
+</button>
+
+</form>
+
+<p id="confirmationDemo" hidden></p>
+
 <p>
 <strong>Numéro de compte :</strong>
 <span id="compteAffiche"></span>
@@ -102,7 +126,7 @@ TRANSFERT BANCAIRE — FONDS RÉEL.
 </div>
 
 <button id="demarrerTransfert" type="button">
-Lancer le transfert
+lancer le transfert 
 </button>
 
 <div id="resultatTransfert" hidden>
@@ -125,6 +149,126 @@ const $ = id => document.getElementById(id);
 
 const translations = {
 
+fr: {
+bankInput:"Nom de votre banque",
+accountInput:"Votre numéro de compte fictif",
+continueButton:"Continuer la simulation",
+progressTitle:"Progression de la simulation",
+failure:"SIMULATION INTERROMPUE À 98 %. AUCUNE TRANSACTION RÉELLE N'A ÉTÉ EFFECTUÉE.",
+confirmation:"Simulation terminée. Aucun transfert réel n'a été effectué.",
+invalid:"Veuillez remplir tous les champs."
+},
+
+/* ENGLISH */
+en: {
+bankInput:"Your bank name",
+accountInput:"Your fictional account number",
+continueButton:"Continue simulation",
+progressTitle:"Simulation progress",
+failure:"SIMULATION STOPPED AT 98%. NO REAL TRANSACTION WAS PERFORMED.",
+confirmation:"Simulation completed. No real transfer was made.",
+invalid:"Please complete all fields."
+},
+
+/* ESPAÑOL */
+es: {
+bankInput:"Nombre de su banco",
+accountInput:"Su número de cuenta ficticio",
+continueButton:"Continuar simulación",
+progressTitle:"Progreso de la simulación",
+failure:"SIMULACIÓN DETENIDA AL 98%. NO SE REALIZÓ NINGUNA TRANSACCIÓN REAL.",
+confirmation:"Simulación completada. No se realizó ninguna transferencia real.",
+invalid:"Complete todos los campos."
+},
+
+/* DEUTSCH */
+de: {
+bankInput:"Name Ihrer Bank",
+accountInput:"Ihre fiktive Kontonummer",
+continueButton:"Simulation fortsetzen",
+progressTitle:"Simulationsfortschritt",
+failure:"SIMULATION BEI 98 % GESTOPPT. KEINE ECHTE TRANSAKTION WURDE AUSGEFÜHRT.",
+confirmation:"Simulation abgeschlossen. Es wurde keine echte Überweisung durchgeführt.",
+invalid:"Bitte füllen Sie alle Felder aus."
+},
+
+/* PORTUGUÊS */
+pt: {
+bankInput:"Nome do seu banco",
+accountInput:"Seu número de conta fictício",
+continueButton:"Continuar simulação",
+progressTitle:"Progresso da simulação",
+failure:"SIMULAÇÃO INTERROMPIDA A 98%. NENHUMA TRANSAÇÃO REAL FOI REALIZADA.",
+confirmation:"Simulação concluída. Nenhuma transferência real foi realizada.",
+invalid:"Preencha todos os campos."
+},
+
+/* ITALIANO */
+it: {
+bankInput:"Nome della tua banca",
+accountInput:"Numero di conto fittizio",
+continueButton:"Continua la simulazione",
+progressTitle:"Avanzamento della simulazione",
+failure:"SIMULAZIONE INTERROTTA AL 98%. NESSUNA TRANSAZIONE REALE È STATA EFFETTUATA.",
+confirmation:"Simulazione completata. Nessun trasferimento reale effettuato.",
+invalid:"Compila tutti i campi."
+},
+
+/* NEDERLANDS */
+nl: {
+bankInput:"Naam van uw bank",
+accountInput:"Uw fictieve rekeningnummer",
+continueButton:"Simulatie voortzetten",
+progressTitle:"Voortgang van de simulatie",
+failure:"SIMULATIE GESTOPT BIJ 98%. ER IS GEEN ECHTE TRANSACTIE UITGEVOERD.",
+confirmation:"Simulatie voltooid. Er is geen echte overboeking uitgevoerd.",
+invalid:"Vul alle velden in."
+},
+
+/* العربية */
+ar: {
+bankInput:"اسم البنك",
+accountInput:"رقم الحساب الوهمي",
+continueButton:"متابعة المحاكاة",
+progressTitle:"تقدم المحاكاة",
+failure:"توقفت المحاكاة عند 98٪. لم يتم تنفيذ أي معاملة حقيقية.",
+confirmation:"اكتملت المحاكاة. لم يتم إجراء أي تحويل حقيقي.",
+invalid:"يرجى ملء جميع الحقول."
+},
+
+/* РУССКИЙ */
+ru: {
+bankInput:"Название вашего банка",
+accountInput:"Вымышленный номер счёта",
+continueButton:"Продолжить симуляцию",
+progressTitle:"Ход симуляции",
+failure:"СИМУЛЯЦИЯ ОСТАНОВЛЕНА НА 98%. РЕАЛЬНАЯ ОПЕРАЦИЯ НЕ ВЫПОЛНЯЛАСЬ.",
+confirmation:"Симуляция завершена. Реальный перевод не выполнялся.",
+invalid:"Заполните все поля."
+},
+
+/* 中文 */
+zh: {
+bankInput:"您的银行名称",
+accountInput:"虚拟账户号码",
+continueButton:"继续模拟",
+progressTitle:"模拟进度",
+failure:"模拟在98%时停止。未执行任何真实交易。",
+confirmation:"模拟完成。未进行任何真实转账。",
+invalid:"请填写所有字段。"
+},
+
+/* 日本語 */
+ja: {
+bankInput:"銀行名",
+accountInput:"架空の口座番号",
+continueButton:"シミュレーションを続ける",
+progressTitle:"シミュレーションの進行状況",
+failure:"シミュレーションは98%で停止しました。実際の取引は行われていません。",
+confirmation:"シミュレーションが完了しました。実際の送金は行われていません。",
+invalid:"すべての項目を入力してください。"
+}
+  /*FRANÇAIS*/
 fr:{
 subtitle:"SIMULATEUR BANCAIRE",
 language:"Choisir la langue",
